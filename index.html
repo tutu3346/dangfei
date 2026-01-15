@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>党费计算器</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://images.unsplash.com/photo-1519751138087-5bf79df62d5b?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .header {
+            width: 100%;
+            background: linear-gradient(to right, #a90329, #8f0222);
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+            border-bottom: 5px solid #ffd700;
+        }
+        
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .calculator-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background-color: rgba(255, 255, 255, 0.95);
+        }
+        
+        .result-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background-color: rgba(245, 245, 245, 0.98);
+            border-left: 1px solid #e0e0e0;
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #a90329;
+            margin-bottom: 25px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 700;
+        }
+        
+        .input-group {
+            margin-bottom: 22px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #444;
+        }
+        
+        .input-wrapper {
+            position: relative;
+        }
+        
+        .input-wrapper input {
+            width: 100%;
+            padding: 15px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            background-color: #fff;
+            color: #333;
+        }
+        
+        .input-wrapper input:focus {
+            border-color: #a90329;
+            box-shadow: 0 0 0 3px rgba(169, 3, 41, 0.1);
+            outline: none;
+        }
+        
+        .input-wrapper input::placeholder {
+            color: #aaa;
+            font-weight: 300;
+        }
+        
+        .input-wrapper .unit {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            font-weight: 500;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 35px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(to right, #a90329, #8f0222);
+            color: white;
+        }
+        
+        .btn-calculate:hover {
+            background: linear-gradient(to right, #8f0222, #74011b);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(169, 3, 41, 0.2);
+        }
+        
+        .btn-reset {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn-reset:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border-top: 5px solid #a90329;
+        }
+        
+        .result-title {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-label {
+            font-weight: 500;
+            color: #666;
+        }
+        
+        .result-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #a90329;
+        }
+        
+        .result-value.small {
+            font-size: 1.2rem;
+        }
+        
+        .result-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .btn-copy {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #a90329;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            color: #a90329 !important;
+            background-color: white;
+        }
+        
+        .btn-copy:hover {
+            background-color: #a90329;
+            color: white !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(169, 3, 41, 0.2);
+        }
+        
+        .result-description {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #a90329;
+        }
+        
+        .result-description h4 {
+            color: #a90329;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .result-description ul {
+            padding-left: 20px;
+            color: #555;
+        }
+        
+        .result-description li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .party-icon {
+            text-align: center;
+            margin-top: 15px;
+            color: #a90329;
+            font-size: 1.8rem;
+        }
+        
+        .footer {
+            width: 100%;
+            padding: 20px;
+            text-align: center;
+            background-color: rgba(0, 0, 0, 0.8);
+            color: #aaa;
+            font-size: 0.9rem;
+            border-top: 1px solid #333;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            
+            .result-section {
+                border-left: none;
+                border-top: 1px solid #e0e0e0;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>党费计算器</h1>
+            <p>根据《关于中国共产党党费收缴、使用和管理的规定》设计</p>
+        </div>
+        
+        <div class="calculator-section">
+            <h2 class="section-title">收入与抵扣项输入</h2>
+            
+            <div class="input-group">
+                <label for="positionSalary">岗位工资（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="positionSalary" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="performanceSalary">月度绩效（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="performanceSalary" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="pension">养老保险（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="pension" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="medical">医疗保险（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="medical" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="unemployment">失业保险（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="unemployment" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="housingFund">住房公积金（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="housingFund" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="enterpriseAnnuity">企业年金（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="enterpriseAnnuity" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label for="incomeTax">个人所得税（元）</label>
+                <div class="input-wrapper">
+                    <input type="number" id="incomeTax" placeholder="0" min="0" step="0.01">
+                    <span class="unit">元</span>
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn btn-calculate" id="calculateBtn">计算党费</button>
+                <button class="btn btn-reset" id="resetBtn">重置</button>
+            </div>
+            
+            <div class="party-icon">
+                ★
+            </div>
+        </div>
+        
+        <div class="result-section">
+            <h2 class="section-title">党费计算结果</h2>
+            
+            <div class="result-card">
+                <h3 class="result-title">计算结果</h3>
+                
+                <div class="result-item">
+                    <span class="result-label">党费计算基数</span>
+                    <span class="result-value" id="baseAmount">--</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">缴纳比例</span>
+                    <span class="result-value small" id="rate">--</span>
+                </div>
+                
+                <div class="result-item">
+                    <span class="result-label">月应缴党费</span>
+                    <span class="result-value" id="monthlyFee">--</span>
+                </div>
+                
+                <!-- 添加的复制按钮 -->
+                <div class="result-buttons">
+                    <button class="btn-copy" id="copyBtn">复制结果</button>
+                </div>
+            </div>
+            
+            <div class="result-description">
+                <h4>党费计算规则说明</h4>
+                <ul>
+                    <li>党费计算基数 = (岗位工资 + 月度绩效 - 养老保险 - 医疗保险 - 失业保险 - 住房公积金 - 企业年金 - 个人所得税 - 300元)</li>
+                    <li>基数 ≤ 3000元，缴纳比例 0.5%</li>
+                    <li>3000元 ＜ 基数 ≤ 5000元，缴纳比例 1%</li>
+                    <li>5000元 ＜ 基数 ≤ 10000元，缴纳比例 1.5%</li>
+                    <li>基数 ＞ 10000元，缴纳比例 2%</li>
+                    <li>最终应缴党费 = 基数 × 比例，计算结果向上进位取整数</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>本计算器依据《关于中国共产党党费收缴、使用和管理的规定》设计，计算结果仅供参考</p>
+            <p>实际党费缴纳以党组织规定为准</p>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量存储计算结果
+        let lastCalculationTime = null;
+        let lastMonthlyFee = null;
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取所有输入框
+            const inputs = document.querySelectorAll('input[type="number"]');
+            const calculateBtn = document.getElementById('calculateBtn');
+            const resetBtn = document.getElementById('resetBtn');
+            const copyBtn = document.getElementById('copyBtn');
+            
+            // 结果元素
+            const baseAmountEl = document.getElementById('baseAmount');
+            const rateEl = document.getElementById('rate');
+            const monthlyFeeEl = document.getElementById('monthlyFee');
+            
+            // 初始化输入框，设置占位符并添加焦点事件
+            inputs.forEach(input => {
+                // 设置初始值
+                input.value = '';
+                
+                // 当输入框获得焦点时，清空内容
+                input.addEventListener('focus', function() {
+                    if (this.value === '0') {
+                        this.value = '';
+                    }
+                    this.style.color = '#333';
+                });
+                
+                // 当输入框失去焦点时，如果没有值，则显示0
+                input.addEventListener('blur', function() {
+                    if (this.value === '') {
+                        this.value = '0';
+                        this.style.color = '#aaa';
+                    }
+                });
+            });
+            
+            // 计算按钮点击事件
+            calculateBtn.addEventListener('click', calculatePartyFee);
+            
+            // 重置按钮点击事件
+            resetBtn.addEventListener('click', function() {
+                inputs.forEach(input => {
+                    input.value = '';
+                    input.style.color = '#aaa';
+                });
+                
+                // 重置结果
+                baseAmountEl.textContent = '--';
+                rateEl.textContent = '--';
+                monthlyFeeEl.textContent = '--';
+                
+                // 清空存储的计算结果
+                lastCalculationTime = null;
+                lastMonthlyFee = null;
+                
+                // 禁用复制按钮
+                copyBtn.disabled = true;
+                copyBtn.style.opacity = '0.6';
+                copyBtn.style.cursor = 'not-allowed';
+            });
+            
+            // 复制按钮点击事件
+            copyBtn.addEventListener('click', copyResult);
+            
+            // 初始化时禁用复制按钮
+            copyBtn.disabled = true;
+            copyBtn.style.opacity = '0.6';
+            copyBtn.style.cursor = 'not-allowed';
+            
+            // 复制结果函数
+            function copyResult() {
+                if (!lastCalculationTime || !lastMonthlyFee) {
+                    alert('请先计算党费！');
+                    return;
+                }
+                
+                // 获取当前时间并格式化为"YYYY年MM月"格式
+                const now = new Date();
+                const year = now.getFullYear();
+                const month = now.getMonth() + 1; // getMonth()返回0-11，所以需要+1
+                
+                // 构建要复制的文本
+                const copyText = `${year}年我月应缴纳党费${lastMonthlyFee}元`;
+                
+                // 使用现代剪贴板API
+                if (navigator.clipboard && window.isSecureContext) {
+                    navigator.clipboard.writeText(copyText)
+                        .then(() => {
+                            // 显示成功提示
+                            showCopySuccess();
+                        })
+                        .catch(err => {
+                            console.error('复制失败:', err);
+                            // 如果现代API失败，使用传统方法
+                            useFallbackCopy(copyText);
+                        });
+                } else {
+                    // 使用传统方法
+                    useFallbackCopy(copyText);
+                }
+            }
+            
+            // 显示复制成功提示
+            function showCopySuccess() {
+                // 临时改变按钮文本
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = '✓ 已复制！';
+                copyBtn.style.backgroundColor = '#e8f5e9';
+                copyBtn.style.color = '#2e7d32';
+                
+                // 2秒后恢复原状
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                    copyBtn.style.backgroundColor = '';
+                    copyBtn.style.color = '#a90329';
+                }, 2000);
+            }
+            
+            // 传统复制方法
+            function useFallbackCopy(text) {
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                textArea.style.top = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.focus();
+                textArea.select();
+                
+                try {
+                    const successful = document.execCommand('copy');
+                    if (successful) {
+                        showCopySuccess();
+                    } else {
+                        alert('复制失败，请手动复制以下内容：\n\n' + text);
+                    }
+                } catch (err) {
+                    console.error('复制失败:', err);
+                    alert('复制失败，请手动复制以下内容：\n\n' + text);
+                }
+                
+                document.body.removeChild(textArea);
+            }
+            
+            // 计算党费函数
+            function calculatePartyFee() {
+                // 获取所有输入值，如果没有输入则默认为0
+                const positionSalary = parseFloat(document.getElementById('positionSalary').value) || 0;
+                const performanceSalary = parseFloat(document.getElementById('performanceSalary').value) || 0;
+                const pension = parseFloat(document.getElementById('pension').value) || 0;
+                const medical = parseFloat(document.getElementById('medical').value) || 0;
+                const housingFund = parseFloat(document.getElementById('housingFund').value) || 0;
+                const unemployment = parseFloat(document.getElementById('unemployment').value) || 0;
+                const enterpriseAnnuity = parseFloat(document.getElementById('enterpriseAnnuity').value) || 0;
+                const incomeTax = parseFloat(document.getElementById('incomeTax').value) || 0;
+                
+                // 计算党费基数
+                const baseAmount = positionSalary + performanceSalary - pension - medical - 
+                                 housingFund - unemployment - enterpriseAnnuity - incomeTax - 300;
+                
+                // 确定缴纳比例
+                let rate;
+                if (baseAmount <= 3000) {
+                    rate = 0.5;
+                } else if (baseAmount <= 5000) {
+                    rate = 1;
+                } else if (baseAmount <= 10000) {
+                    rate = 1.5;
+                } else {
+                    rate = 2;
+                }
+                
+                // 计算党费并向上取整
+                let monthlyFee = Math.ceil(baseAmount * rate / 100);
+                
+                // 如果基数为负数，显示提示
+                if (baseAmount < 0) {
+                    baseAmountEl.textContent = '0.00';
+                    monthlyFeeEl.textContent = '0 元';
+                    alert('注意：党费计算基数为负数，已自动调整为0。请检查输入数据是否正确。');
+                    monthlyFee = 0;
+                } else {
+                    // 显示结果
+                    baseAmountEl.textContent = baseAmount.toFixed(2);
+                    rateEl.textContent = rate + '%';
+                    monthlyFeeEl.textContent = monthlyFee + ' 元';
+                }
+                
+                // 存储计算结果用于复制
+                lastCalculationTime = new Date();
+                lastMonthlyFee = monthlyFee;
+                
+                // 启用复制按钮
+                copyBtn.disabled = false;
+                copyBtn.style.opacity = '1';
+                copyBtn.style.cursor = 'pointer';
+            }
+            
+            // 允许用户按Enter键进行计算
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    calculatePartyFee();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
